@@ -35,3 +35,10 @@ button[aria-pressed=true]{border-color:var(--primary);color:var(--primary);backg
 footer{border-top:1px solid var(--line);padding-top:15px;margin-top:8px}
 @media(max-width:780px){.workspace{grid-template-columns:1fr;gap:12px}main{padding:24px 5vw}#stage{height:400px}h1{font-size:33px}.brand{font-size:19px;gap:5px}.brand svg{width:26px}.right{gap:6px}#mode{font-size:11px}.heading span{display:none}footer{margin-top:24px}}
 @media(max-width:430px){#mode{max-width:84px}.brand{font-size:17px}#stage{height:355px}}
+
+.workspace>section{min-width:0}
+#zoomBar{display:flex;align-items:center;gap:12px;margin:14px 0 4px;font-size:14px}
+#zoomBar label{margin:0}
+#zoom{min-width:0;flex:1;accent-color:var(--primary);cursor:pointer}
+#amount{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+#reset{padding:5px 12px;background:transparent}

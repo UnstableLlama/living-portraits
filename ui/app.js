@@ -11,6 +11,35 @@ async function post(route, body={}) {
 function ready(){
   $('go').disabled=demo || busy || !source || !$('prompt').value.trim();
 }
+// Store the crop center in source coordinates, independent of output size.
+let zoom=1;
+function windowSize(c){
+  const scale=Math.max(c.width/source.width,c.height/source.height)*zoom;
+  return [c.width/(scale*source.width),c.height/(scale*source.height)];
+}
+function setZoom(percent,u=.5,v=.5){
+  if(!source || busy)return;
+  const [oldW,oldH]=windowSize($('photo'));
+  zoom=Math.max(100,Math.min(400,Math.round(percent)))/100;
+  const [newW,newH]=windowSize($('photo'));
+  x+=(u-.5)*(oldW-newW);
+  y+=(v-.5)*(oldH-newH);
+  drag=null;
+  draw();
+}
+$('zoom').oninput=e=>setZoom(Number(e.target.value));
+$('reset').onclick=()=>{x=y=.5;setZoom(100);};
+$('photo').addEventListener('wheel',e=>{
+  if(busy || !source || e.ctrlKey || !e.deltaY)return;
+  const c=$('photo'),box=c.getBoundingClientRect();
+  const r=Math.min(box.width/c.width,box.height/c.height);
+  const u=.5+(e.clientX-box.left-box.width/2)/(c.width*r);
+  const v=.5+(e.clientY-box.top-box.height/2)/(c.height*r);
+  if(u<0 || u>1 || v<0 || v>1)return;
+  e.preventDefault();
+  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?200:1);
+  setZoom(zoom*100-Math.sign(delta)*Math.max(1,Math.min(20,Math.abs(delta)*.15)),u,v);
+},{passive:false});
 function draw(){
   if(!presets)return;
   const [a,b]=presets[$('preset').value], w=vertical?b:a,h=vertical?a:b;
@@ -20,12 +49,19 @@ function draw(){
   if(!source)return;
   const c=$('photo'), ctx=c.getContext('2d');
   c.width=w;c.height=h;
-  const scale=Math.max(w/source.width,h/source.height);
+  const [sw,sh]=windowSize(c);
+  x=Math.max(sw/2,Math.min(1-sw/2,x));
+  y=Math.max(sh/2,Math.min(1-sh/2,y));
   ctx.fillStyle='#191829';ctx.fillRect(0,0,w,h);
-  ctx.drawImage(source,(w-source.width*scale)*x,(h-source.height*scale)*y,source.width*scale,source.height*scale);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,(x-sw/2)*source.width,(y-sh/2)*source.height,
+                sw*source.width,sh*source.height,0,0,w,h);
+  $('zoomBar').hidden=false;
+  $('zoom').value=Math.round(zoom*100);
+  $('amount').value=$('zoom').value+'%';
   c.hidden=false;$('empty').hidden=true;$('movie').hidden=true;$('movie').pause();
   $('change').hidden=false;
-  $('hint').textContent='Drag to adjust the crop.';
+  $('hint').textContent='Drag to move · Scroll to zoom';
   $('crop').hidden=!demo;
   ready();
 }
@@ -36,16 +72,16 @@ $('crop').onclick=()=>{
   a.click();
 };
 $('photo').onpointerdown=e=>{
-  const c=$('photo'),scale=Math.max(c.width/source.width,c.height/source.height)*Math.min(c.clientWidth/c.width,c.clientHeight/c.height);
+  if(busy || !e.isPrimary || e.button!==0)return;
+  const c=$('photo'),r=Math.min(c.clientWidth/c.width,c.clientHeight/c.height);
+  const [sw,sh]=windowSize(c);
   c.setPointerCapture(e.pointerId);
-  drag={x:e.clientX,y:e.clientY,dx:x,dy:y,w:scale*source.width,h:scale*source.height};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:x,dy:y,sx:sw/(c.width*r),sy:sh/(c.height*r)};
 };
 $('photo').onpointermove=e=>{
-  if(!drag)return;
-  const c=$('photo'),r=Math.min(c.clientWidth/c.width,c.clientHeight/c.height);
-  const clamp=v=>Math.max(0,Math.min(1,v));
-  if(drag.w-c.width*r>1)x=clamp(drag.dx-(e.clientX-drag.x)/(drag.w-c.width*r));
-  if(drag.h-c.height*r>1)y=clamp(drag.dy-(e.clientY-drag.y)/(drag.h-c.height*r));
+  if(!drag || e.pointerId!==drag.id || busy)return;
+  x=drag.dx-(e.clientX-drag.x)*drag.sx;
+  y=drag.dy-(e.clientY-drag.y)*drag.sy;
   draw();
 };
 $('photo').onlostpointercapture=()=>drag=null;
@@ -55,7 +91,7 @@ async function load(file){
     if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>25000000)throw Error();
     const im=await createImageBitmap(file);
     if(source)source.close();
-    source=im;x=y=.5;vertical=im.height>=im.width;
+    source=im;x=y=.5;zoom=1;drag=null;vertical=im.height>=im.width;
     $('message').textContent='';draw();
   }catch{$('message').textContent='Choose a JPEG, PNG or WebP under 25 MB.';}
 }
@@ -71,7 +107,7 @@ $('wide').onclick=()=>{vertical=false;draw();};
 $('tall').onclick=()=>{vertical=true;draw();};
 function running(value){
   busy=value;
-  document.querySelectorAll('form button:not(#cancel),select,textarea,#change,#pick').forEach(el=>el.disabled=value);
+  document.querySelectorAll('form button:not(#cancel),select,textarea,#change,#pick,#zoom,#reset').forEach(el=>el.disabled=value);
   $('go').hidden=value;$('cancel').hidden=!value;ready();
 }
 async function status(){

@@ -6,7 +6,7 @@
 
 1. Double-click **Preview.bat**. If your PC restricts batch files, open **ui** and double-click **index.html** instead. It runs in a modern desktop browser. You should see **Preview only**.
 2. Choose a JPEG, PNG or WebP smaller than 25 MB. A tall image starts in Portrait mode. The canvas shows the exact crop the model would receive.
-3. Click **Landscape** and drag the image up or down to reposition it. For a wide source in a tall frame, drag sideways. The image fills the frame, so only the overhanging axis moves.
+3. Choose **Portrait** or **Landscape**. Use the **Zoom** slider (100–400%) or scroll over a detail to zoom toward it. Drag to reposition the picture. **Reset** centers the image and returns to 100%.
 4. Select **Soft smile**, **Breeze** or **Slow push in**. Edit the text in Motion. This sets the instruction for a future render. The offline preview does not simulate motion or save the prompt.
 5. Select **Preview** under Clip length and click **Save crop**. Open the downloaded PNG. It should be 416 × 256 in Landscape or 256 × 416 in Portrait. Try the other presets to check the crop at different sizes.
 6. Close the tab when finished. There is no background process to stop.
@@ -20,7 +20,7 @@ Use 64-bit Windows 10 or 11 on an x64 PC. Open Task Manager with Ctrl + Shift + 
 1. Put the extracted folder in a writable location with a short path, outside cloud sync. Allow 32 GB free. Setup downloads about 20 GB. A current NVIDIA driver and internet connection are required for setup.
 2. Run **Install.bat** once. Check the GPU details and wait for **Setup complete**. The installer downloads an isolated runtime and verifies the model files. A temporary interruption can usually be resumed by running Install again.
 3. Run **Start.bat** and keep the console window open. Use the tab marked **Local engine**. If needed, open the 127.0.0.1 address printed in the console. It changes each session.
-4. Load a picture you have permission to use. Start with one face in good light. Keep the eyes, chin and some space above the head in frame.
+4. Load a picture you have permission to use. Start with one face in good light. Use **Zoom** and drag to frame the eyes, chin and some space above the head. The crop you see is the first frame sent to the model.
 5. Choose **Preview** and enter a short instruction such as “She blinks once and gives a small smile. The camera stays still.” Click **Generate video**. Rendering can take many minutes. The timer shows elapsed time. **Cancel render** asks the engine to stop.
 6. Play the result. Each successful render saves a new silent MP4 in **Clips**. **Save MP4** downloads another copy. Try Standard or Quality only after a successful small render.
 7. Click **Quit** to shut down the local engine. Closing just the browser tab leaves the launcher running.
