@@ -12,7 +12,7 @@ function ready(){
   $('go').disabled=demo || busy || !source || !$('prompt').value.trim();
 }
 // Store the crop center in source coordinates, independent of output size.
-let zoom=1;
+let zoom=1, fitting=false;
 function windowSize(c){
   const scale=Math.max(c.width/source.width,c.height/source.height)*zoom;
   return [c.width/(scale*source.width),c.height/(scale*source.height)];
@@ -20,7 +20,8 @@ function windowSize(c){
 function setZoom(percent,u=.5,v=.5){
   if(!source || busy)return;
   const [oldW,oldH]=windowSize($('photo'));
-  zoom=Math.max(100,Math.min(400,Math.round(percent)))/100;
+  fitting=false;
+  zoom=Math.max(Number($('zoom').min),Math.min(400,Math.round(percent)))/100;
   const [newW,newH]=windowSize($('photo'));
   x+=(u-.5)*(oldW-newW);
   y+=(v-.5)*(oldH-newH);
@@ -28,6 +29,7 @@ function setZoom(percent,u=.5,v=.5){
   draw();
 }
 $('zoom').oninput=e=>setZoom(Number(e.target.value));
+$('fit').onclick=()=>{fitting=true;drag=null;draw();};
 $('reset').onclick=()=>{x=y=.5;setZoom(100);};
 $('photo').addEventListener('wheel',e=>{
   if(busy || !source || e.ctrlKey || !e.deltaY)return;
@@ -49,13 +51,20 @@ function draw(){
   if(!source)return;
   const c=$('photo'), ctx=c.getContext('2d');
   c.width=w;c.height=h;
+  const fit=Math.min(w/source.width,h/source.height)/Math.max(w/source.width,h/source.height);
+  $('zoom').min=Math.min(25,Math.max(1,Math.floor(fit*100)));
+  if(fitting){zoom=fit;x=y=.5;}
   const [sw,sh]=windowSize(c);
-  x=Math.max(sw/2,Math.min(1-sw/2,x));
-  y=Math.max(sh/2,Math.min(1-sh/2,y));
-  ctx.fillStyle='#191829';ctx.fillRect(0,0,w,h);
+  // Clamp either edge to the frame, whether the picture is larger or smaller.
+  const bound=(center,span)=>{
+    const limit=Math.abs(1-span)/2;
+    return Math.max(.5-limit,Math.min(.5+limit,center));
+  };
+  x=bound(x,sw);
+  y=bound(y,sh);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
   ctx.imageSmoothingQuality='high';
-  ctx.drawImage(source,(x-sw/2)*source.width,(y-sh/2)*source.height,
-                sw*source.width,sh*source.height,0,0,w,h);
+  ctx.drawImage(source,w*(.5-x/sw),h*(.5-y/sh),w/sw,h/sh);
   $('zoomBar').hidden=false;
   $('zoom').value=Math.round(zoom*100);
   $('amount').value=$('zoom').value+'%';
@@ -80,6 +89,7 @@ $('photo').onpointerdown=e=>{
 };
 $('photo').onpointermove=e=>{
   if(!drag || e.pointerId!==drag.id || busy)return;
+  fitting=false;
   x=drag.dx-(e.clientX-drag.x)*drag.sx;
   y=drag.dy-(e.clientY-drag.y)*drag.sy;
   draw();
@@ -91,7 +101,7 @@ async function load(file){
     if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>25000000)throw Error();
     const im=await createImageBitmap(file);
     if(source)source.close();
-    source=im;x=y=.5;zoom=1;drag=null;vertical=im.height>=im.width;
+    source=im;x=y=.5;zoom=1;fitting=false;drag=null;vertical=im.height>=im.width;
     $('message').textContent='';draw();
   }catch{$('message').textContent='Choose a JPEG, PNG or WebP under 25 MB.';}
 }
@@ -107,7 +117,7 @@ $('wide').onclick=()=>{vertical=false;draw();};
 $('tall').onclick=()=>{vertical=true;draw();};
 function running(value){
   busy=value;
-  document.querySelectorAll('form button:not(#cancel),select,textarea,#change,#pick,#zoom,#reset').forEach(el=>el.disabled=value);
+  document.querySelectorAll('form button:not(#cancel),select,textarea,#change,#pick,#zoom,#fit,#reset').forEach(el=>el.disabled=value);
   $('go').hidden=value;$('cancel').hidden=!value;ready();
 }
 async function status(){

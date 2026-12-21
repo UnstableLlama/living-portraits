@@ -12,7 +12,7 @@ Turn one portrait and a movement description into a short, silent MP4. The studi
 
 1. Double-click **Preview.bat**. If your PC restricts batch files, open **ui** and double-click **index.html** instead. It runs in a modern desktop browser. You should see **Preview only**.
 2. Choose a JPEG, PNG or WebP smaller than 25 MB. A tall image starts in Portrait mode. The canvas shows the exact crop the model would receive.
-3. Choose **Portrait** or **Landscape**. Use the **Zoom** slider (100–400%) or scroll over a detail to zoom toward it. Drag to reposition the picture. **Reset** centers the image and returns to 100%.
+3. Choose **Portrait** or **Landscape**. Click **Fit** to show the whole photo. Use **Zoom** or the mouse wheel to zoom in or out. Extra space stays black in both the saved crop and the frame sent to the model. Drag to reposition the picture. **Reset** centers the image and returns to 100%.
 4. Select **Soft smile**, **Breeze** or **Slow push in**. Edit the text in Motion. This sets the instruction for a future render. The offline preview does not simulate motion or save the prompt.
 5. Select **Preview** under Clip length and click **Save crop**. Open the downloaded PNG. It should be 416 × 256 in Landscape or 256 × 416 in Portrait. Try the other presets to check the crop at different sizes.
 6. Close the tab when finished. There is no background process to stop.

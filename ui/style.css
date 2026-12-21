@@ -41,4 +41,5 @@ footer{border-top:1px solid var(--line);padding-top:15px;margin-top:8px}
 #zoomBar label{margin:0}
 #zoom{min-width:0;flex:1;accent-color:var(--primary);cursor:pointer}
 #amount{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
-#reset{padding:5px 12px;background:transparent}
+#fit,#reset{padding:5px 12px;background:transparent}
+@media(max-width:480px){#zoomBar{gap:6px}#fit,#reset{padding:5px 8px}}

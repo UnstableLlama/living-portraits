@@ -8,7 +8,7 @@ Right-click the downloaded ZIP, choose **Extract All**, then open the folder ins
 
 ## Try it first
 
-Double-click **Preview.bat**. Pick a photo, use **Zoom** and drag to frame it. **Reset** starts over. You can save the cropped photo here. The video button stays off in this mode.
+Double-click **Preview.bat**. Pick a photo, click **Fit** to show the whole image, or zoom in and out and drag to frame it. Extra space stays black. **Reset** starts over. You can save the cropped photo here. The video button stays off in this mode.
 
 ## Make your first video
 
