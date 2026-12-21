@@ -117,6 +117,7 @@ $('wide').onclick=()=>{vertical=false;draw();};
 $('tall').onclick=()=>{vertical=true;draw();};
 function running(value){
   busy=value;
+  if(value)$('report').hidden=true;
   document.querySelectorAll('form button:not(#cancel),select,textarea,#change,#pick,#zoom,#fit,#reset').forEach(el=>el.disabled=value);
   $('go').hidden=value;$('cancel').hidden=!value;ready();
 }
@@ -130,6 +131,8 @@ async function status(){
     $('mode').textContent=demo?'Preview only':'Local engine';
     if(!$('size').textContent)draw();
     running(s.busy);
+    $('report').hidden=demo || busy || !s.report;
+    $('privacy').hidden=demo;
     if(busy){
       const sec=Math.max(0,Math.floor(Date.now()/1000-s.start));
       $('message').textContent=s.stage+' · '+Math.floor(sec/60)+'m '+sec%60+'s';

@@ -21,4 +21,6 @@ You’ll need an NVIDIA graphics card and about 32 GB of free space. We’re sti
 
 Your video will play when it’s ready. You’ll also find it in the **Clips** folder. Click **Quit** when you’re done.
 
+If a video is slow or fails, click **Save diagnostic report** before quitting. You can share that file for help. It leaves out your photos and prompts. Nothing is sent automatically.
+
 [Need help?](HOWTO.md#troubleshooting) · [Linux setup](HOWTO.md#linux) · [Privacy](HOWTO.md#privacy-and-local-files)

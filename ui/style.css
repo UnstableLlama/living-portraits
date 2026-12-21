@@ -43,3 +43,7 @@ footer{border-top:1px solid var(--line);padding-top:15px;margin-top:8px}
 #amount{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
 #fit,#reset{padding:5px 12px;background:transparent}
 @media(max-width:480px){#zoomBar{gap:6px}#fit,#reset{padding:5px 8px}}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#report{color:var(--primary);padding:6px 12px}
+#privacy{color:var(--muted);width:100%;margin:0}

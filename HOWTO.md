@@ -71,6 +71,17 @@ Use the same rendering steps and Quit button as [Windows](#render-on-a-windows-p
 - The portrait is cropped in the browser. Its PNG is temporarily stored under runtime/ComfyUI/input and removed after each job under normal shutdown. A crash or forced exit can leave files there. ComfyUI may keep local history or previews. Clips remain until you remove them.
 - All application endpoints bind to loopback. Do not expose them to a network. No remote rendering or automatic publishing. Quit before moving or removing the installation. Back up Clips first.
 
+## Save a diagnostic report
+
+After a render finishes, fails or is cancelled, click **Save diagnostic report** at the bottom of the studio. This downloads the latest JSON file. Earlier reports are in the **Diagnostics** folder beside the launcher. Open a file in a text editor to review it before sharing. Share the report instead of engine.log. The application never uploads it. Delete reports from Diagnostics and Downloads when you no longer need them.
+
+The recorder starts with a video job and stops when it ends. Preview.bat and interface-only mode do not run it. A crash or forced exit can prevent the final report from being written.
+
+- **summary** shows sampled peaks, including system RAM and GPU memory per device, and minimum free space on the application drive.
+- **samples** records system-wide usage about once a second. Other applications can affect these values. It includes CPU, RAM, swap, disk space and NVIDIA GPU model, driver, VRAM, utilization, temperature and power where available. Windows paging rates include memory-mapped files. On Linux the swap counters are cumulative bytes and the summary gives changes during the job. Unsupported values may be missing or null.
+- **node_seconds** groups wall time by ComfyUI node type. Model loading measures loader nodes. Lazy loading and offloading can also add time inside sampling or decoding. **sampling_intervals** measures the time between reported steps, including setup before the first step. Missing engine events can leave timing details incomplete.
+- **settings** includes the resolution, frame count, seed and sampling settings. **outcome** and **error_category** describe how the job ended. The report excludes images, prompts, account names, paths, raw errors and logs.
+
 ## Reporting a problem
 
 [Open an issue](https://github.com/UnstableLlama/living-portraits/issues) with the OS version, whether you used Preview or Start, browser, selected preset, expected result and exact error. For rendering problems add the GPU model, dedicated VRAM, system RAM and driver version. Remove personal paths, prompts, portraits and usernames. Public issues are visible to everyone.

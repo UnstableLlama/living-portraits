@@ -85,6 +85,13 @@ class Tests(unittest.TestCase):
                             break
                         time.sleep(.01)
                     self.assertEqual(state["stage"], "Complete")
+                    self.assertTrue(state["report"])
+                    with request.urlopen(root+"/report") as response:
+                        report = response.read()
+                    self.assertNotIn(b"smile", report)
+                    self.assertNotIn(str(d).encode(), report)
+                    self.assertEqual(json.loads(report)["outcome"], "Complete")
+                    self.assertEqual(next(Path(d, "Diagnostics").glob("*.json")).read_bytes(), report)
                     with request.urlopen(root+"/clip/"+state["result"]) as response:
                         self.assertEqual(response.read(), b"mock")
                     self.assertFalse(list(Path(d).rglob("*.png")))

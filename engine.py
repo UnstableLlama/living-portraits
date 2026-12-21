@@ -127,7 +127,7 @@ def boot():
         raise
 
 
-def render(data, text, preset, vertical, update, cancelled):
+def render(data, text, preset, vertical, update, cancelled, report=None):
     job = secrets.token_hex(8)
     source = COMFY / "input" / (job + ".png")
     source.parent.mkdir(exist_ok=True)
@@ -137,7 +137,14 @@ def render(data, text, preset, vertical, update, cancelled):
         workflow = graph(source.name, text, preset, vertical, job)
         if cancelled.is_set():
             return None
-        pid = api("prompt", {"prompt": workflow})["prompt_id"]
+        body = {"prompt": workflow}
+        if report is not None:
+            try:
+                report.configure(workflow, preset)
+                body.update(client_id=report.uid, prompt_id=report.uid)
+            except Exception:
+                print("Some performance counters are unavailable.")
+        pid = api("prompt", body)["prompt_id"]
         update("Rendering")
         for _ in range(7200):
             if cancelled.is_set():

@@ -1,7 +1,7 @@
 """Living Portraits. Standard-library local controller."""
 import base64
 import json
-import mimetypes
+import errno
 import os
 import secrets
 import sys
@@ -14,11 +14,13 @@ import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine
+from diagnostics import Report
 
 TOKEN = secrets.token_urlsafe(32)
 LOCK = threading.Lock()
 CANCEL = threading.Event()
 STATE = dict(stage="Ready", busy=False, result=None, error=None, start=None)
+LATEST = None
 DEMO = "--interface-only" in sys.argv
 
 
@@ -27,17 +29,45 @@ def update(stage):
         STATE["stage"] = stage
 
 
+def failure_category(exc):
+    # Never export exception messages, graph inputs or server responses.
+    if isinstance(exc, OSError) and exc.errno == errno.ENOSPC:
+        return "disk_full"
+    if isinstance(exc, RuntimeError):
+        for prefix, category in (("Out of memory", "out_of_memory"),
+                                 ("Engine rejected", "request_rejected"),
+                                 ("Render failed", "engine_error"),
+                                 ("No playable", "missing_output"),
+                                 ("Render exceeded", "timeout")):
+            if str(exc).startswith(prefix):
+                return category
+    return "engine_unavailable" if isinstance(exc, OSError) else "unknown"
+
+
 def run(payload):
-    result = problem = None
+    global LATEST
+    result = problem = category = data = None
+    report = Report(engine.ROOT, engine.PORT)
     try:
-        result = engine.render(*payload, update, CANCEL)
+        result = engine.render(*payload, update, CANCEL, report=report)
     except Exception as e:
         traceback.print_exc()
+        category = failure_category(e)
         problem = str(e) if isinstance(e, RuntimeError) else "Engine connection lost. Check engine.log and restart."
     finally:
+        outcome = "Failed" if problem else ("Complete" if result else "Cancelled")
+        try:
+            data = report.finish(outcome, category)
+            folder = engine.ROOT / "Diagnostics"
+            folder.mkdir(exist_ok=True)
+            filename = "Render-" + time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(3) + ".json"
+            (folder / filename).write_bytes(data)
+        except Exception:
+            print("Could not save the diagnostic file locally.")
         with LOCK:
-            STATE.update(stage="Failed" if problem else ("Complete" if result else "Cancelled"),
-                         busy=False, result=result, error=problem)
+            LATEST = data
+            STATE.update(stage=outcome, busy=False, result=result, error=problem,
+                         report=data is not None)
 
 
 def validate(body):
@@ -78,6 +108,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send({}, 403)
+        if self.path == "/report":
+            with LOCK:
+                report = LATEST if not STATE["busy"] else None
+            if report is None or DEMO:
+                return self.send({}, 404)
+            return self.send(report, mime="application/octet-stream")
         if self.path == "/status":
             with LOCK:
                 snapshot = dict(STATE, demo=DEMO, presets=engine.PRESETS)
@@ -114,7 +150,7 @@ class Handler(BaseHTTPRequestHandler):
             if STATE["busy"]:
                 return self.send({"error": "Already rendering."}, 409)
             CANCEL.clear()
-            STATE.update(busy=True, start=time.time(), error=None, result=None, stage="Starting")
+            STATE.update(busy=True, report=False, start=time.time(), error=None, result=None, stage="Starting")
         threading.Thread(target=run, args=(payload,), daemon=True).start()
         self.send({}, 202)
 
