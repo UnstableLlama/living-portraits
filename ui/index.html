@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="__TOKEN__">
+<title>Living Portraits</title><link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="36" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="9" width="23" height="27" rx="10"/><rect x="13" y="4" width="23" height="27" rx="10"/><path d="M20 12v15m-7-7h14"/></svg>Living Portraits</div>
+<div class="right"><span id="mode">Connecting…</span><button id="exit">Quit</button></div></header>
+<main>
+<div class="heading"><h1>Portrait studio</h1><span>WAN 2.2 &nbsp; / &nbsp; 5B</span></div>
+<div class="workspace">
+<section>
+<div id="stage">
+<svg class="sky" preserveAspectRatio="xMidYMax slice" viewBox="0 0 700 540" aria-hidden="true">
+<defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#171a36"/><stop offset=".53" stop-color="#434066"/><stop offset=".86" stop-color="#dd9077"/><stop offset="1" stop-color="#fbd5a0"/></linearGradient>
+<pattern width="125" height="144" id="star" patternUnits="userSpaceOnUse"><g fill="#fbe8be"><circle cx="14" cy="8" r=".6"/><circle cx="72" cy="63" r=".9"/><circle cx="21" cy="84" r=".8"/><circle cx="99" cy="33" r=".5"/><circle cx="94" cy="120" r=".6"/></g></pattern></defs>
+<path fill="url(#dawn)" d="M0 0H700V540H0Z"/><path fill="url(#star)" d="M0 0H700V370H0Z"/>
+<g stroke="#ffe9ca" opacity=".24" fill="none"><circle cx="350" cy="268" r="190"/><circle cx="350" cy="268" r="204"/><path d="M350 42v46m-9-28h18"/></g>
+<path fill="#765675" d="M0 380l72-34 38 32 33-5 80 40 68-12 37 12 93-26 24-17 19 5 56-35 58 20 122-60v240H0Z"/>
+<path fill="#423852" d="M0 328l88 34 65 47 146 37 103-20 94-23 101-40 103-50v227H0Z"/>
+<path fill="#242339" d="M0 367q184 115 338 97t362-106v182H0Z"/><path fill="#161929" d="M0 436Q340 562 700 409v131H0Z"/></svg>
+<div id="empty"><div class="spark">✧</div><h2>Start with a still</h2><p>Drop a portrait here or</p><button id="pick">Choose image</button><small>JPEG, PNG or WebP</small></div>
+<canvas hidden id="photo" aria-label="Portrait crop preview"></canvas>
+<video id="movie" hidden controls loop playsinline></video>
+</div>
+<div class="bar"><span id="hint">Images stay on this device.</span><button hidden id="crop">Save crop</button><button hidden id="change">Change image</button><a id="save" hidden download>Save MP4 ↓</a></div>
+<input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">
+</section>
+<form>
+<label for="prompt">Motion</label>
+<textarea id="prompt" rows="4" maxlength="1500" placeholder="Describe what happens next…" required></textarea>
+<div class="chips"><button type="button" data-text="The subject slowly looks up and smiles softly. A single continuous shot, camera still.">Soft smile</button><button type="button" data-text="A light breeze moves the subject’s hair. Subtle breathing and a natural blink.">Breeze</button><button type="button" data-text="The camera gently moves closer. The subject holds a calm gaze, with a subtle smile.">Slow push in</button></div>
+<fieldset><legend>Framing</legend><div class="pair">
+<button type="button" id="tall" aria-pressed="true">▯ &nbsp; Portrait</button><button id="wide" type="button" aria-pressed="false">▭ &nbsp; Landscape</button></div></fieldset>
+<label for="preset">Clip length</label><select id="preset"><option value="preview">Preview · 2 seconds</option><option value="standard">Standard · 3 seconds</option><option value="quality">Quality · 5 seconds</option></select>
+<p id="size"></p>
+<div class="bottom"><p id="message" role="status"></p><button id="go" disabled>Generate video &nbsp; →</button>
+<button id="cancel" hidden type="button">Cancel render</button></div>
+</form></div>
+<footer>24 fps &nbsp; · &nbsp; Silent MP4 &nbsp; · &nbsp; Saved in Clips</footer>
+</main></body></html>
